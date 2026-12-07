@@ -13,6 +13,58 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  const demoAccounts = [
+    {
+      role: 'Admin',
+      email: 'servicehub055@gmail.com',
+      password: 'ServiceHub@123',
+      badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+    },
+    {
+      role: 'Customer',
+      email: 'basavraj@gmail.com',
+      password: '12345678',
+      badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+    },
+    {
+      role: 'Provider',
+      email: 'milkprovider@gmail.com',
+      password: '12345678',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    },
+  ];
+
+  const handleCopy = async (value, key) => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  const handleAutofill = (account) => {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError(null);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -144,6 +196,76 @@ export default function Login() {
                 Register as Provider
               </Link>
             </p>
+          </div>
+
+          <div className="mt-6 border-t border-gray-200 pt-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                Demo Credentials
+              </h3>
+              <span className="text-[11px] text-gray-400">Copy or autofill to test</span>
+            </div>
+
+            <div className="space-y-2.5">
+              {demoAccounts.map((account) => {
+                const emailKey = `${account.role}-email`;
+                const passKey = `${account.role}-pass`;
+
+                return (
+                  <div
+                    key={account.role}
+                    className="bg-gray-50 border border-gray-200 rounded-lg p-3 transition-colors hover:border-gray-300"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${account.badgeClass}`}
+                      >
+                        {account.role}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleAutofill(account)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer"
+                      >
+                        Autofill
+                      </button>
+                    </div>
+
+                    <div className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 truncate text-gray-600">
+                          <span className="font-medium text-gray-500">Email: </span>
+                          <span className="font-mono text-gray-800">{account.email}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(account.email, emailKey)}
+                          className="shrink-0 px-2 py-0.5 rounded text-[11px] font-medium text-gray-600 hover:text-gray-900 bg-white hover:bg-gray-100 border border-gray-200 transition-colors cursor-pointer"
+                          title="Copy email"
+                        >
+                          {copiedKey === emailKey ? 'Copied!' : 'Copy'}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 truncate text-gray-600">
+                          <span className="font-medium text-gray-500">Pass: </span>
+                          <span className="font-mono text-gray-800">{account.password}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(account.password, passKey)}
+                          className="shrink-0 px-2 py-0.5 rounded text-[11px] font-medium text-gray-600 hover:text-gray-900 bg-white hover:bg-gray-100 border border-gray-200 transition-colors cursor-pointer"
+                          title="Copy password"
+                        >
+                          {copiedKey === passKey ? 'Copied!' : 'Copy'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
